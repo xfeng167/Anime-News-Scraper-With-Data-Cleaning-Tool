@@ -22,19 +22,25 @@ def clean_news_items(items):
             continue  # Skip duplicate links
 
         seen_links.add(link)
-        cleaned.append({"title": title, "link": link})
+        cleaned_item = {"title": title, "link": link}
+        if "image_url" in item:
+            cleaned_item["image_url"] = item["image_url"]
+        cleaned.append(cleaned_item)
     return cleaned
 
 
 def print_news_items(items):
     for i, item in enumerate(items[:10], start=1):
         print(f"{i}. Title: {item['title']}")
-        print(f"   Link: {item['link']}\n")
+        print(f"   Link: {item['link']}")
+        if item.get('image_url'):
+            print(f"   Image: {item['image_url']}")
+        print()
 
 
 def save_to_csv(items, filename):
     with open(filename, mode='w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
-        writer.writerow(["title", "link"])  # Write header
+        writer.writerow(["title", "link", "image_url"])  # Write header
         for item in items:
-            writer.writerow([item["title"], item["link"]])
+            writer.writerow([item["title"], item["link"], item.get("image_url", "")])
