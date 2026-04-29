@@ -29,6 +29,24 @@ def parse_news_items(html):
             link = title_tag['href']
             if link.startswith('/'):
                 link = f"https://www.animenewsnetwork.com{link}"
-            news_items.append({"title": title, "link": link})
+
+            img_url = None
+            thumbnail = article.select_one('div.thumbnail.lazyload')
+            if thumbnail and thumbnail.has_attr('data-src'):
+                img_src = thumbnail['data-src']
+                if img_src.startswith('/'):
+                    img_url = f"https://www.animenewsnetwork.com{img_src}"
+                else:
+                    img_url = img_src
+            else:
+                img_tag = article.find('img')
+                if img_tag and img_tag.has_attr('src'):
+                    img_src = img_tag['src']
+                    if img_src.startswith('/'):
+                        img_url = f"https://www.animenewsnetwork.com{img_src}"
+                    else:
+                        img_url = img_src
+
+            news_items.append({"title": title, "link": link, "image_url": img_url})
     return news_items   
 
